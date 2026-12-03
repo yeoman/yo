@@ -19,7 +19,7 @@
     "postinstall": "yodoctor",
     "postupdate": "yodoctor",
     "pretest": "xo && tsc",
-    "test": "exnode --coverage"
+    "test": "exnode --coverage --forbid-only"
   },
   "files": [
     "lib"
