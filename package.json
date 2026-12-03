@@ -81,8 +81,5 @@
     "sinon": "^22.1.0",
     "typescript": "6.0.3",
     "xo": "^5.0.1"
-  },
-  "resolutions": {
-    "natives": "1.1.3"
   }
 }
