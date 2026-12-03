@@ -44,7 +44,9 @@ _.memoize.mockRestore();
 const registryUrl = registryUrlFactory();
 
 describe('install route', () => {
-  /** @type {TestAdapter} */
+  /**
+  @type {TestAdapter}
+  */
   let adapter;
 
   beforeEach(async function () {
@@ -112,7 +114,7 @@ describe('install route', () => {
         .query(true)
         .times(4)
         .reply(200, {objects: this.packages.map(data => ({package: data}))})
-        .filteringPath(/\/[^?]+$/g, '/pkg')
+        .filteringPath(/^\/[^?]+$/gv, '/pkg')
         .get('/pkg')
         .times(4)
         .reply(200, this.pkgData);

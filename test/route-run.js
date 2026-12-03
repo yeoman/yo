@@ -12,7 +12,9 @@ const config = new Configstore('yoyo-test-purposes', {
 });
 
 describe('run route', () => {
-  /** @type {TestAdapter} */
+  /**
+  @type {TestAdapter}
+  */
   let adapter;
 
   beforeEach(async function () {

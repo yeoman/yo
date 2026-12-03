@@ -39,6 +39,6 @@ Please ensure to provide the following information to make sure we have all we n
 
 ## Command line output
 
-```
+```text
 Paste your error output over here
 ```
