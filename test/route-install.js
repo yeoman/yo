@@ -1,4 +1,3 @@
-import assert from 'node:assert';
 import {TestAdapter} from '@yeoman/adapter/testing';
 import _ from 'lodash';
 import nock from 'nock';
@@ -154,9 +153,9 @@ describe('install route', () => {
       await router.navigate('install');
 
       const {choices} = adapter.calls[1].question;
-      assert.strictEqual(_.filter(choices, {value: 'generator-blacklist-1'}).length, 0);
-      assert.strictEqual(_.filter(choices, {value: 'generator-blacklist-2'}).length, 0);
-      assert.strictEqual(_.filter(choices, {value: 'generator-blacklist-3'}).length, 1);
+      expect(_.filter(choices, {value: 'generator-blacklist-1'}).length).toBe(0);
+      expect(_.filter(choices, {value: 'generator-blacklist-2'}).length).toBe(0);
+      expect(_.filter(choices, {value: 'generator-blacklist-3'}).length).toBe(1);
     });
 
     it('allow redo the search', async () => {
@@ -215,7 +214,7 @@ describe('install route', () => {
       await router.navigate('install');
 
       const {choices} = adapter.calls[1].question;
-      assert.deepStrictEqual(_.map(choices, 'value'), ['install', 'home']);
+      expect(_.map(choices, 'value')).toStrictEqual(['install', 'home']);
     });
   });
 });

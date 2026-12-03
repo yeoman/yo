@@ -1,12 +1,12 @@
 import path from 'node:path';
-import assert from 'node:assert';
 import process from 'node:process';
 import {execFile} from 'node:child_process';
-import sinon from 'sinon';
 import {
   afterEach,
   beforeEach,
   describe,
+  exnode,
+  expect,
   it,
 } from 'expect-node';
 import pkg from '../lib/utils/project-package.js';
@@ -44,13 +44,13 @@ describe('bin', () => {
         }
 
         isCalled = true;
-        assert.strictEqual(argument, 1, 'exit code should be 1');
+        expect(argument, 'exit code should be 1').toBe(1);
         done();
       };
 
       process.argv = ['node', path.resolve(__dirname, '..', pkg.bin.yo), 'non-existent'];
 
-      sinon.stub(env, 'lookup');
+      exnode.spyOn(env, 'lookup').mockReturnValue();
 
       (async () => {
         await import('../lib/cli.js');
@@ -66,7 +66,7 @@ describe('bin', () => {
     const expected = pkg.version;
 
     cp.stdout.on('data', data => {
-      assert.strictEqual(data.toString().replaceAll(/\r\n|\n/gv, ''), expected);
+      expect(data.toString().replaceAll(/\r\n|\n/gv, '')).toBe(expected);
       callback();
     });
   });
@@ -75,8 +75,8 @@ describe('bin', () => {
     const cp = execFile('node', [path.resolve(__dirname, '..', pkg.bin.yo), '--generators']);
 
     cp.stdout.once('data', data => {
-      assert.ok(data.length > 0);
-      assert.doesNotMatch(data, /\[/v);
+      expect(data.length > 0).toBeTruthy();
+      expect(data).not.toMatch(/\[/v);
       callback();
     });
   });
@@ -89,8 +89,8 @@ describe('bin', () => {
     ]);
 
     cp.stdout.once('data', data => {
-      assert.ok(data.length > 0);
-      assert.doesNotMatch(data, /\[/v);
+      expect(data.length > 0).toBeTruthy();
+      expect(data).not.toMatch(/\[/v);
       callback();
     });
   });

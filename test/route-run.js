@@ -1,12 +1,11 @@
-import assert from 'node:assert';
 import fs from 'node:fs';
 import {TestAdapter} from '@yeoman/adapter/testing';
-import sinon from 'sinon';
 import Configstore from 'configstore';
 import {
   afterEach,
   beforeEach,
   describe,
+  expect,
   it,
 } from 'expect-node';
 import Router from '../lib/router.js';
@@ -38,13 +37,13 @@ describe('run route', () => {
   });
 
   it('run a generator', async () => {
-    assert.strictEqual(config.get('generatorRunCount').foo, undefined);
+    expect(config.get('generatorRunCount').foo).toBe(undefined);
     await router.navigate('run', 'foo:app');
 
-    assert.strictEqual(config.get('generatorRunCount').foo, 1);
-    sinon.assert.calledWith(env.run, 'foo:app');
+    expect(config.get('generatorRunCount').foo).toBe(1);
+    expect(env.run).toHaveBeenCalledWith('foo:app');
 
     await router.navigate('run', 'foo:app');
-    assert.strictEqual(config.get('generatorRunCount').foo, 2);
+    expect(config.get('generatorRunCount').foo).toBe(2);
   });
 });

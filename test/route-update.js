@@ -1,10 +1,10 @@
 import {TestAdapter} from '@yeoman/adapter/testing';
-import sinon from 'sinon';
 import {
   afterEach,
   beforeEach,
   describe,
   exnode,
+  expect,
   it,
 } from 'expect-node';
 import Router from '../lib/router.js';
@@ -28,7 +28,7 @@ describe('update route', () => {
   beforeEach(async () => {
     env = await helpers.fakeEnv();
 
-    homeRoute = sinon.stub().returns(Promise.resolve());
+    homeRoute = exnode.fn().mockResolvedValue();
     adapter = new TestAdapter();
     router = new Router({adapter, env});
     router.registerRoute('home', homeRoute);
@@ -49,12 +49,12 @@ describe('update route', () => {
 
     await router.navigate('update');
 
-    sinon.assert.calledWith(
-      spawnStub,
+    expect(spawnStub).toHaveBeenCalledWith(
       'npm',
       ['install', '--global', ...generators],
+      {stdio: 'inherit'},
     );
-    sinon.assert.calledOnce(homeRoute);
-    sinon.assert.calledOnce(env.lookup);
+    expect(homeRoute).toHaveBeenCalledTimes(1);
+    expect(env.lookup).toHaveBeenCalledTimes(1);
   });
 });

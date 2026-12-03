@@ -1,8 +1,12 @@
-import assert from 'node:assert';
 import {TestAdapter} from '@yeoman/adapter/testing';
 import _ from 'lodash';
-import sinon from 'sinon';
-import {beforeEach, describe, it} from 'expect-node';
+import {
+  beforeEach,
+  describe,
+  exnode,
+  expect,
+  it,
+} from 'expect-node';
 import Router from '../lib/router.js';
 import {home} from '../lib/routes/home.js';
 import {fakeEnv} from './helpers.js';
@@ -25,13 +29,13 @@ describe('home route', () => {
     adapter = new TestAdapter();
     router = new Router({adapter, env});
     router.registerRoute('home', home);
-    runRoute = sinon.stub().returns(Promise.resolve());
+    runRoute = exnode.fn().mockResolvedValue();
     router.registerRoute('run', runRoute);
-    helpRoute = sinon.stub().returns(Promise.resolve());
+    helpRoute = exnode.fn().mockResolvedValue();
     router.registerRoute('help', helpRoute);
-    installRoute = sinon.stub().returns(Promise.resolve());
+    installRoute = exnode.fn().mockResolvedValue();
     router.registerRoute('install', installRoute);
-    updateRoute = sinon.stub().returns(Promise.resolve());
+    updateRoute = exnode.fn().mockResolvedValue();
     router.registerRoute('update', updateRoute);
   });
 
@@ -40,7 +44,7 @@ describe('home route', () => {
 
     await router.navigate('home');
 
-    sinon.assert.calledOnce(helpRoute);
+    expect(helpRoute).toHaveBeenCalledTimes(1);
   });
 
   it('allow going to install', async () => {
@@ -48,7 +52,7 @@ describe('home route', () => {
 
     await router.navigate('home');
 
-    sinon.assert.calledOnce(installRoute);
+    expect(installRoute).toHaveBeenCalledTimes(1);
   });
 
   it('does not display update options if no generators is installed', async () => {
@@ -57,7 +61,7 @@ describe('home route', () => {
 
     await router.navigate('home');
 
-    assert.strictEqual(_.map(adapter.calls[0].question.choices, 'value').includes('update'), false);
+    expect(_.map(adapter.calls[0].question.choices, 'value')).not.toContain('update');
   });
 
   it('show update menu option if there is installed generators', async () => {
@@ -72,8 +76,8 @@ describe('home route', () => {
 
     await router.navigate('home');
 
-    assert.ok(_.map(adapter.calls[0].question.choices, 'value').includes('update'));
-    sinon.assert.calledOnce(updateRoute);
+    expect(_.map(adapter.calls[0].question.choices, 'value')).toContain('update');
+    expect(updateRoute).toHaveBeenCalledTimes(1);
   });
 
   it('list runnable generators', async () => {
@@ -93,8 +97,8 @@ describe('home route', () => {
 
     await router.navigate('home');
 
-    assert.strictEqual(adapter.calls[0].question.choices[1].value.generator, 'unicorn:app');
-    sinon.assert.calledWith(runRoute, router, 'unicorn:app');
+    expect(adapter.calls[0].question.choices[1].value.generator).toBe('unicorn:app');
+    expect(runRoute).toHaveBeenCalledWith(router, 'unicorn:app');
   });
 
   it('show update available message behind generator name', async () => {
@@ -109,6 +113,6 @@ describe('home route', () => {
 
     await router.navigate('home');
 
-    assert.ok(adapter.calls[0].question.choices[1].name.includes('♥ Update Available!'));
+    expect(adapter.calls[0].question.choices[1].name.includes('♥ Update Available!')).toBeTruthy();
   });
 });

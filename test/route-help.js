@@ -1,5 +1,4 @@
 import {TestAdapter} from '@yeoman/adapter/testing';
-import sinon from 'sinon';
 import {
   afterEach,
   beforeEach,
@@ -24,9 +23,9 @@ describe('help route', () => {
   let adapter;
 
   beforeEach(async () => {
-    homeRoute = sinon.stub().returns(Promise.resolve());
+    homeRoute = exnode.fn().mockResolvedValue();
     adapter = new TestAdapter();
-    router = new Router({adapter, env: sinon.stub()});
+    router = new Router({adapter, env: exnode.fn()});
     router.registerRoute('home', homeRoute);
     router.registerRoute('help', helpRoute);
   });
@@ -40,7 +39,7 @@ describe('help route', () => {
 
     await router.navigate('help');
 
-    sinon.assert.calledOnce(homeRoute);
+    expect(homeRoute).toHaveBeenCalledTimes(1);
   });
 
   it('open urls in browsers', async () => {
