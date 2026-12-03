@@ -5,7 +5,6 @@ import {
   afterEach,
   beforeEach,
   describe,
-  exnode,
   expect,
   it,
 } from 'expect-node';
@@ -19,15 +18,12 @@ process.env.NODE_ENV = 'test';
 
 describe('bin', () => {
   describe('mocked', () => {
-    let env;
     let origArgv;
     let origExit;
 
-    beforeEach(async () => {
+    beforeEach(() => {
       origArgv = process.argv;
       origExit = process.exit;
-      const {createEnv} = await import('yeoman-environment');
-      env = createEnv();
     });
 
     afterEach(() => {
@@ -49,8 +45,6 @@ describe('bin', () => {
       };
 
       process.argv = ['node', path.resolve(__dirname, '..', pkg.bin.yo), 'non-existent'];
-
-      exnode.spyOn(env, 'lookup').mockReturnValue();
 
       (async () => {
         await import('../lib/cli.js');
@@ -75,7 +69,7 @@ describe('bin', () => {
     const cp = execFile('node', [path.resolve(__dirname, '..', pkg.bin.yo), '--generators']);
 
     cp.stdout.once('data', data => {
-      expect(data.length > 0).toBeTruthy();
+      expect(data.length).toBeGreaterThan(0);
       expect(data).not.toMatch(/\[/v);
       callback();
     });
@@ -89,7 +83,7 @@ describe('bin', () => {
     ]);
 
     cp.stdout.once('data', data => {
-      expect(data.length > 0).toBeTruthy();
+      expect(data.length).toBeGreaterThan(0);
       expect(data).not.toMatch(/\[/v);
       callback();
     });

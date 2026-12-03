@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import {
   afterEach,
-  beforeEach,
   describe,
   exnode,
   expect,
@@ -10,8 +9,6 @@ import {
 import globalConfig from '../lib/utils/global-config.js';
 
 describe('global config', () => {
-  beforeEach(() => {});
-
   afterEach(() => {
     exnode.restoreAllMocks();
   });

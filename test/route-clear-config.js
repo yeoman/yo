@@ -68,7 +68,7 @@ describe('clear config route', () => {
   });
 
   it('allow returning home', async () => {
-    exnode.spyOn(adapter, 'prompt').mockReturnValue(Promise.resolve({whatNext: 'home'}));
+    exnode.spyOn(adapter, 'prompt').mockResolvedValue({whatNext: 'home'});
 
     await router.navigate('clearConfig');
 
@@ -76,7 +76,7 @@ describe('clear config route', () => {
   });
 
   it('allows clearing a generator and return user to home screen', async () => {
-    exnode.spyOn(adapter, 'prompt').mockReturnValue(Promise.resolve({whatNext: 'foo'}));
+    exnode.spyOn(adapter, 'prompt').mockResolvedValue({whatNext: 'foo'});
 
     await router.navigate('clearConfig');
 
@@ -86,7 +86,7 @@ describe('clear config route', () => {
   });
 
   it('allows clearing all generators and return user to home screen', async () => {
-    exnode.spyOn(adapter, 'prompt').mockReturnValue(Promise.resolve({whatNext: '*'}));
+    exnode.spyOn(adapter, 'prompt').mockResolvedValue({whatNext: '*'});
 
     await router.navigate('clearConfig');
 

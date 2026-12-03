@@ -153,9 +153,9 @@ describe('install route', () => {
       await router.navigate('install');
 
       const {choices} = adapter.calls[1].question;
-      expect(_.filter(choices, {value: 'generator-blacklist-1'}).length).toBe(0);
-      expect(_.filter(choices, {value: 'generator-blacklist-2'}).length).toBe(0);
-      expect(_.filter(choices, {value: 'generator-blacklist-3'}).length).toBe(1);
+      expect(_.filter(choices, {value: 'generator-blacklist-1'})).toHaveLength(0);
+      expect(_.filter(choices, {value: 'generator-blacklist-2'})).toHaveLength(0);
+      expect(_.filter(choices, {value: 'generator-blacklist-3'})).toHaveLength(1);
     });
 
     it('allow redo the search', async () => {

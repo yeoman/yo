@@ -36,7 +36,7 @@ describe('run route', () => {
   });
 
   it('run a generator', async () => {
-    expect(config.get('generatorRunCount').foo).toBe(undefined);
+    expect(config.get('generatorRunCount').foo).toBeUndefined();
     await router.navigate('run', 'foo:app');
 
     expect(config.get('generatorRunCount').foo).toBe(1);

@@ -55,7 +55,7 @@ describe('home route', () => {
   });
 
   it('does not display update options if no generators is installed', async () => {
-    router.generator = [];
+    router.generators = {};
     adapter.addAnswers({whatNext: 'exit'});
 
     await router.navigate('home');
@@ -112,6 +112,6 @@ describe('home route', () => {
 
     await router.navigate('home');
 
-    expect(adapter.calls[0].question.choices[1].name.includes('♥ Update Available!')).toBeTruthy();
+    expect(adapter.calls[0].question.choices[1].name).toContain('♥ Update Available!');
   });
 });
