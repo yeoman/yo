@@ -55,10 +55,10 @@ describe('Router', () => {
       sinon.assert.calledOnce(this.route);
     });
 
-    it('throws on invalid route name', function () {
-      assert.rejects(
+    it('throws on invalid route name', async function () {
+      await assert.rejects(
         this.router.navigate.bind(this.router, 'invalid route name'),
-        'No routes called: invalid route name',
+        {message: 'No routes called: invalid route name'},
       );
     });
   });

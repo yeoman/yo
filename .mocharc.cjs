@@ -1,5 +1,4 @@
-/** @type {import('mocha').MochaOptions} */
 module.exports = {
-  timeout: 20000,
+  timeout: 20_000,
   parallel: true,
 };

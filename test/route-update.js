@@ -9,7 +9,9 @@ const {update} = await import('../lib/routes/update.js');
 esmocha.reset();
 
 describe('update route', () => {
-  /** @type {TestAdapter} */
+  /**
+  @type {TestAdapter}
+  */
   let adapter;
 
   beforeEach(async function () {

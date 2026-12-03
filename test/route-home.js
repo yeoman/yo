@@ -7,7 +7,9 @@ import {home} from '../lib/routes/home.js';
 import {fakeEnv} from './helpers.js';
 
 describe('home route', () => {
-  /** @type {TestAdapter} */
+  /**
+  @type {TestAdapter}
+  */
   let adapter;
 
   beforeEach(async function () {

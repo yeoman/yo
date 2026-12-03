@@ -8,7 +8,9 @@ const {help: helpRoute} = await import('../lib/routes/help.js');
 esmocha.reset();
 
 describe('help route', () => {
-  /** @type {TestAdapter} */
+  /**
+  @type {TestAdapter}
+  */
   let adapter;
 
   beforeEach(async function () {
@@ -33,7 +35,7 @@ describe('help route', () => {
   });
 
   it('open urls in browsers', async function () {
-    const url = 'http://yeoman.io';
+    const url = 'https://yeoman.io';
     adapter.addAnswers({whereTo: url});
 
     await this.router.navigate('help');

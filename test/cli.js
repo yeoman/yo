@@ -26,15 +26,15 @@ describe('bin', () => {
     });
 
     it('should exit with status 1 if there were errors', function (done) {
-      let called = false;
+      let isCalled = false;
       process.exit = argument => {
-        if (called) {
+        if (isCalled) {
           // Exit can be called more than once
           return;
         }
 
-        called = true;
-        assert.ok(argument, 1, 'exit code should be 1');
+        isCalled = true;
+        assert.strictEqual(argument, 1, 'exit code should be 1');
         done();
       };
 
@@ -56,7 +56,7 @@ describe('bin', () => {
     const expected = pkg.version;
 
     cp.stdout.on('data', data => {
-      assert.strictEqual(data.toString().replaceAll(/\r\n|\n/g, ''), expected);
+      assert.strictEqual(data.toString().replaceAll(/\r\n|\n/gv, ''), expected);
       callback();
     });
   });
@@ -66,7 +66,7 @@ describe('bin', () => {
 
     cp.stdout.once('data', data => {
       assert.ok(data.length > 0);
-      assert.ok(!/\[/.test(data));
+      assert.doesNotMatch(data, /\[/v);
       callback();
     });
   });
@@ -80,7 +80,7 @@ describe('bin', () => {
 
     cp.stdout.once('data', data => {
       assert.ok(data.length > 0);
-      assert.ok(!/\[/.test(data));
+      assert.doesNotMatch(data, /\[/v);
       callback();
     });
   });
