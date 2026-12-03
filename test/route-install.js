@@ -49,13 +49,10 @@ _.memoize.mockRestore();
 
 const registryUrl = registryUrlFactory();
 
-let env;
-let homeRoute;
-let packages;
-let pkgData;
-let router;
-
 describe('install route', () => {
+  let env;
+  let homeRoute;
+  let router;
   /**
   @type {TestAdapter}
   */
@@ -78,6 +75,9 @@ describe('install route', () => {
   });
 
   describe('npm success with results', () => {
+    let packages;
+    let pkgData;
+
     beforeEach(() => {
       packages = [
         {

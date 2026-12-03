@@ -13,10 +13,9 @@ const {default: open} = await exnode.mock('open');
 const {help: helpRoute} = await import('../lib/routes/help.js');
 exnode.resetModules();
 
-let homeRoute;
-let router;
-
 describe('help route', () => {
+  let homeRoute;
+  let router;
   /**
   @type {TestAdapter}
   */

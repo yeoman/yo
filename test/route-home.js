@@ -11,14 +11,13 @@ import Router from '../lib/router.js';
 import {home} from '../lib/routes/home.js';
 import {fakeEnv} from './helpers.js';
 
-let env;
-let helpRoute;
-let installRoute;
-let router;
-let runRoute;
-let updateRoute;
-
 describe('home route', () => {
+  let env;
+  let helpRoute;
+  let installRoute;
+  let router;
+  let runRoute;
+  let updateRoute;
   /**
   @type {TestAdapter}
   */

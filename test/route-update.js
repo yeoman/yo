@@ -14,12 +14,11 @@ const {spawn: crossSpawn} = await exnode.mock('cross-spawn', {spawn: exnode.fn()
 const {update} = await import('../lib/routes/update.js');
 exnode.resetModules();
 
-let spawnStub;
-let env;
-let homeRoute;
-let router;
-
 describe('update route', () => {
+  let spawnStub;
+  let env;
+  let homeRoute;
+  let router;
   /**
   @type {TestAdapter}
   */

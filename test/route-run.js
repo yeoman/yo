@@ -16,10 +16,9 @@ const config = new Configstore('yoyo-test-purposes', {
   generatorRunCount: {},
 });
 
-let env;
-let router;
-
 describe('run route', () => {
+  let env;
+  let router;
   /**
   @type {TestAdapter}
   */

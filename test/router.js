@@ -14,11 +14,10 @@ const {readPackageUpSync} = await exnode.mock('read-package-up');
 const {default: Router} = await import('../lib/router.js');
 exnode.resetModules();
 
-let env;
-let route;
-let router;
-
 describe('Router', () => {
+  let env;
+  let router;
+
   beforeEach(async () => {
     readPackageUpSync.mockImplementation(options => {
       // Turn `/phoenix/app` into `phoenix-app`
@@ -47,6 +46,8 @@ describe('Router', () => {
   });
 
   describe('#navigate()', () => {
+    let route;
+
     beforeEach(() => {
       route = exnode.fn().mockResolvedValue();
       router.registerRoute('foo', route);

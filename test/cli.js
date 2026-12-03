@@ -17,12 +17,12 @@ const __dirname = getDirname(import.meta.url);
 // Disable update-notifier
 process.env.NODE_ENV = 'test';
 
-let env;
-let origArgv;
-let origExit;
-
 describe('bin', () => {
   describe('mocked', () => {
+    let env;
+    let origArgv;
+    let origExit;
+
     beforeEach(async () => {
       origArgv = process.argv;
       origExit = process.exit;

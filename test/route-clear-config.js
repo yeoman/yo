@@ -25,10 +25,9 @@ await exnode.mock('../lib/utils/global-config.js', {default: globalConfig});
 const {clearConfig} = (await import('../lib/routes/clear-config.js'));
 exnode.resetModules();
 
-let homeRoute;
-let router;
-
 describe('clear config route', () => {
+  let homeRoute;
+  let router;
   /**
   @type {TestAdapter}
   */
