@@ -19,7 +19,7 @@ const orderedAnswers = ({toInstall, searchTerm}) => ({
 });
 
 const spawn = await esmocha.mock('cross-spawn', {
-  default: esmocha.fn().mockReturnValue({
+  spawn: esmocha.fn().mockReturnValue({
     on: esmocha.fn().mockImplementation(function (name, callback) {
       if (name === 'close') {
         callback();
@@ -165,8 +165,8 @@ describe('install route', () => {
 
       await this.router.navigate('install');
 
-      expect(spawn.default).toHaveBeenCalledTimes(1);
-      expect(spawn.default).toHaveBeenCalledWith('npm', ['install', '--global', 'generator-unicorn'], {stdio: 'inherit'});
+      expect(spawn.spawn).toHaveBeenCalledTimes(1);
+      expect(spawn.spawn).toHaveBeenCalledWith('npm', ['install', '--global', 'generator-unicorn'], {stdio: 'inherit'});
       expect(this.homeRoute).toHaveBeenCalledTimes(1);
     });
   });
