@@ -3,6 +3,12 @@ import assert from 'node:assert';
 import process from 'node:process';
 import {execFile} from 'node:child_process';
 import sinon from 'sinon';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  it,
+} from 'expect-node';
 import pkg from '../lib/utils/project-package.js';
 import {getDirname} from '../lib/utils/node-shims.js';
 
@@ -11,21 +17,25 @@ const __dirname = getDirname(import.meta.url);
 // Disable update-notifier
 process.env.NODE_ENV = 'test';
 
+let env;
+let origArgv;
+let origExit;
+
 describe('bin', () => {
   describe('mocked', () => {
-    beforeEach(async function () {
-      this.origArgv = process.argv;
-      this.origExit = process.exit;
+    beforeEach(async () => {
+      origArgv = process.argv;
+      origExit = process.exit;
       const {createEnv} = await import('yeoman-environment');
-      this.env = createEnv();
+      env = createEnv();
     });
 
-    afterEach(function () {
-      process.argv = this.origArgv;
-      process.exit = this.origExit;
+    afterEach(() => {
+      process.argv = origArgv;
+      process.exit = origExit;
     });
 
-    it('should exit with status 1 if there were errors', function (done) {
+    it('should exit with status 1 if there were errors', done => {
       let isCalled = false;
       process.exit = argument => {
         if (isCalled) {
@@ -40,7 +50,7 @@ describe('bin', () => {
 
       process.argv = ['node', path.resolve(__dirname, '..', pkg.bin.yo), 'non-existent'];
 
-      sinon.stub(this.env, 'lookup');
+      sinon.stub(env, 'lookup');
 
       (async () => {
         await import('../lib/cli.js');

@@ -2,9 +2,17 @@ import assert from 'node:assert';
 import {TestAdapter} from '@yeoman/adapter/testing';
 import _ from 'lodash';
 import sinon from 'sinon';
+import {beforeEach, describe, it} from 'expect-node';
 import Router from '../lib/router.js';
 import {home} from '../lib/routes/home.js';
 import {fakeEnv} from './helpers.js';
+
+let env;
+let helpRoute;
+let installRoute;
+let router;
+let runRoute;
+let updateRoute;
 
 describe('home route', () => {
   /**
@@ -12,48 +20,48 @@ describe('home route', () => {
   */
   let adapter;
 
-  beforeEach(async function () {
-    this.env = await fakeEnv();
+  beforeEach(async () => {
+    env = await fakeEnv();
     adapter = new TestAdapter();
-    this.router = new Router({adapter, env: this.env});
-    this.router.registerRoute('home', home);
-    this.runRoute = sinon.stub().returns(Promise.resolve());
-    this.router.registerRoute('run', this.runRoute);
-    this.helpRoute = sinon.stub().returns(Promise.resolve());
-    this.router.registerRoute('help', this.helpRoute);
-    this.installRoute = sinon.stub().returns(Promise.resolve());
-    this.router.registerRoute('install', this.installRoute);
-    this.updateRoute = sinon.stub().returns(Promise.resolve());
-    this.router.registerRoute('update', this.updateRoute);
+    router = new Router({adapter, env});
+    router.registerRoute('home', home);
+    runRoute = sinon.stub().returns(Promise.resolve());
+    router.registerRoute('run', runRoute);
+    helpRoute = sinon.stub().returns(Promise.resolve());
+    router.registerRoute('help', helpRoute);
+    installRoute = sinon.stub().returns(Promise.resolve());
+    router.registerRoute('install', installRoute);
+    updateRoute = sinon.stub().returns(Promise.resolve());
+    router.registerRoute('update', updateRoute);
   });
 
-  it('allow going to help', async function () {
+  it('allow going to help', async () => {
     adapter.addAnswers({whatNext: 'help'});
 
-    await this.router.navigate('home');
+    await router.navigate('home');
 
-    sinon.assert.calledOnce(this.helpRoute);
+    sinon.assert.calledOnce(helpRoute);
   });
 
-  it('allow going to install', async function () {
+  it('allow going to install', async () => {
     adapter.addAnswers({whatNext: 'install'});
 
-    await this.router.navigate('home');
+    await router.navigate('home');
 
-    sinon.assert.calledOnce(this.installRoute);
+    sinon.assert.calledOnce(installRoute);
   });
 
-  it('does not display update options if no generators is installed', async function () {
-    this.router.generator = [];
+  it('does not display update options if no generators is installed', async () => {
+    router.generator = [];
     adapter.addAnswers({whatNext: 'exit'});
 
-    await this.router.navigate('home');
+    await router.navigate('home');
 
     assert.strictEqual(_.map(adapter.calls[0].question.choices, 'value').includes('update'), false);
   });
 
-  it('show update menu option if there is installed generators', async function () {
-    this.router.generators = [{
+  it('show update menu option if there is installed generators', async () => {
+    router.generators = [{
       namespace: 'unicorn:app',
       appGenerator: true,
       prettyName: 'unicorn',
@@ -62,14 +70,14 @@ describe('home route', () => {
 
     adapter.addAnswers({whatNext: 'update'});
 
-    await this.router.navigate('home');
+    await router.navigate('home');
 
     assert.ok(_.map(adapter.calls[0].question.choices, 'value').includes('update'));
-    sinon.assert.calledOnce(this.updateRoute);
+    sinon.assert.calledOnce(updateRoute);
   });
 
-  it('list runnable generators', async function () {
-    this.router.generators = [{
+  it('list runnable generators', async () => {
+    router.generators = [{
       namespace: 'unicorn:app',
       appGenerator: true,
       prettyName: 'unicorn',
@@ -83,14 +91,14 @@ describe('home route', () => {
       },
     });
 
-    await this.router.navigate('home');
+    await router.navigate('home');
 
     assert.strictEqual(adapter.calls[0].question.choices[1].value.generator, 'unicorn:app');
-    sinon.assert.calledWith(this.runRoute, this.router, 'unicorn:app');
+    sinon.assert.calledWith(runRoute, router, 'unicorn:app');
   });
 
-  it('show update available message behind generator name', async function () {
-    this.router.generators = [{
+  it('show update available message behind generator name', async () => {
+    router.generators = [{
       namespace: 'unicorn:app',
       appGenerator: true,
       prettyName: 'unicorn',
@@ -99,7 +107,7 @@ describe('home route', () => {
 
     adapter.addAnswers({whatNext: 'exit'});
 
-    await this.router.navigate('home');
+    await router.navigate('home');
 
     assert.ok(adapter.calls[0].question.choices[1].name.includes('♥ Update Available!'));
   });

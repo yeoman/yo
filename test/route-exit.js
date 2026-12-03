@@ -1,10 +1,13 @@
 import sinon from 'sinon';
+import {beforeEach, describe} from 'expect-node';
 import Router from '../lib/router.js';
 import {exit} from '../lib/routes/exit.js';
 
+let router;
+
 describe('exit route', () => {
-  beforeEach(function () {
-    this.router = new Router({env: sinon.stub()});
-    this.router.registerRoute('exit', exit);
+  beforeEach(() => {
+    router = new Router({env: sinon.stub()});
+    router.registerRoute('exit', exit);
   });
 });

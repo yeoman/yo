@@ -1,16 +1,26 @@
 import assert from 'node:assert';
 import path from 'node:path';
-import {esmocha} from 'esmocha';
 import _ from 'lodash';
 import sinon from 'sinon';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  exnode,
+  it,
+} from 'expect-node';
 import {fakeEnv} from './helpers.js';
 
-const {readPackageUpSync} = await esmocha.mock('read-package-up');
+const {readPackageUpSync} = await exnode.mock('read-package-up');
 const {default: Router} = await import('../lib/router.js');
-esmocha.reset();
+exnode.resetModules();
+
+let env;
+let route;
+let router;
 
 describe('Router', () => {
-  beforeEach(async function () {
+  beforeEach(async () => {
     readPackageUpSync.mockImplementation(options => {
       // Turn `/phoenix/app` into `phoenix-app`
       const name = options.cwd.split(path.sep).filter(Boolean).join('-');
@@ -22,50 +32,50 @@ describe('Router', () => {
       };
     });
 
-    this.env = await fakeEnv();
-    this.env.getGeneratorsMeta = sinon.stub();
-    this.router = new Router({env: this.env});
+    env = await fakeEnv();
+    env.getGeneratorsMeta = sinon.stub();
+    router = new Router({env});
   });
 
   afterEach(() => {
-    esmocha.clearAllMocks();
+    exnode.clearAllMocks();
   });
 
   describe('#registerRoute()', () => {
-    it('is chainable', function () {
-      assert.strictEqual(this.router.registerRoute('foo', _.noop), this.router);
+    it('is chainable', () => {
+      assert.strictEqual(router.registerRoute('foo', _.noop), router);
     });
   });
 
   describe('#navigate()', () => {
-    beforeEach(function () {
-      this.route = sinon.stub().returns(Promise.resolve());
-      this.router.registerRoute('foo', this.route);
+    beforeEach(() => {
+      route = sinon.stub().returns(Promise.resolve());
+      router.registerRoute('foo', route);
     });
 
-    it('call a route passing router as first argument', async function () {
-      await this.router.navigate('foo');
-      sinon.assert.calledWith(this.route, this.router);
-      sinon.assert.calledOnce(this.route);
+    it('call a route passing router as first argument', async () => {
+      await router.navigate('foo');
+      sinon.assert.calledWith(route, router);
+      sinon.assert.calledOnce(route);
     });
 
-    it('call a route passing arguments', async function () {
-      await this.router.navigate('foo', 'dummy');
-      sinon.assert.calledWith(this.route, this.router, 'dummy');
-      sinon.assert.calledOnce(this.route);
+    it('call a route passing arguments', async () => {
+      await router.navigate('foo', 'dummy');
+      sinon.assert.calledWith(route, router, 'dummy');
+      sinon.assert.calledOnce(route);
     });
 
-    it('throws on invalid route name', async function () {
+    it('throws on invalid route name', async () => {
       await assert.rejects(
-        this.router.navigate.bind(this.router, 'invalid route name'),
+        router.navigate.bind(router, 'invalid route name'),
         {message: 'No routes called: invalid route name'},
       );
     });
   });
 
   describe('#updateAvailableGenerators()', () => {
-    beforeEach(function () {
-      this.env.getGeneratorsMeta.returns({
+    beforeEach(() => {
+      env.getGeneratorsMeta.returns({
         'xanadu:all': {
           namespace: 'xanadu:all',
           resolved: path.join('xanadu', 'all', 'index.js'),
@@ -85,20 +95,20 @@ describe('Router', () => {
       });
     });
 
-    it('finds generators where an `all` generator is implemented', function () {
-      this.router.updateAvailableGenerators();
-      assert.ok(this.router.generators['xanadu-all'], 'xanadu:all found');
+    it('finds generators where an `all` generator is implemented', () => {
+      router.updateAvailableGenerators();
+      assert.ok(router.generators['xanadu-all'], 'xanadu:all found');
     });
 
-    it('finds generators where an `app` generator is implemented', function () {
-      this.router.updateAvailableGenerators();
-      assert.ok(this.router.generators['phoenix-app'], 'phoenix:app found');
+    it('finds generators where an `app` generator is implemented', () => {
+      router.updateAvailableGenerators();
+      assert.ok(router.generators['phoenix-app'], 'phoenix:app found');
     });
 
-    it('ignores sub-generators', function () {
-      this.router.updateAvailableGenerators();
-      assert.ok(!this.router.generators['phoenix-misc'], 'phoenix:misc ignored');
-      assert.ok(!this.router.generators['phoenix-sub-app'], 'phoenix:sub-app ignored');
+    it('ignores sub-generators', () => {
+      router.updateAvailableGenerators();
+      assert.ok(!router.generators['phoenix-misc'], 'phoenix:misc ignored');
+      assert.ok(!router.generators['phoenix-sub-app'], 'phoenix:sub-app ignored');
     });
   });
 });
