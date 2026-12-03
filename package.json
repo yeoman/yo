@@ -42,7 +42,7 @@
     "natives": "1.1.3"
   },
   "dependencies": {
-    "@yeoman/adapter": "^4.0.2",
+    "@yeoman/adapter": "^5.0.0",
     "@yeoman/types": "^1.10.3",
     "chalk": "^5.6.2",
     "cli-list": "^1.0.0",
@@ -66,7 +66,7 @@
     "update-notifier": "^7.3.1",
     "yeoman-character": "^2.0.0",
     "yeoman-doctor": "^6.0.0",
-    "yeoman-environment": "^6.0.1",
+    "yeoman-environment": "^8.9.0",
     "yosay": "^3.0.0"
   },
   "devDependencies": {
@@ -81,6 +81,6 @@
     "xo": "^1.2.3"
   },
   "engines": {
-    "node": "^20.17.0 || >=22.9.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   }
 }
