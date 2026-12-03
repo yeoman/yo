@@ -35,7 +35,7 @@
     "coverage": "c8 report --reporter=text-lcov | coveralls",
     "postinstall": "yodoctor",
     "postupdate": "yodoctor",
-    "pretest": "xo",
+    "pretest": "xo && tsc",
     "test": "c8 esmocha"
   },
   "resolutions": {
@@ -71,6 +71,7 @@
   },
   "devDependencies": {
     "@node-loaders/esbuild": "^2.0.0",
+    "@types/node": "^22.20.7",
     "c8": "^12.0.0",
     "coveralls": "^3.1.1",
     "esmocha": "^5.0.0",
@@ -78,6 +79,7 @@
     "nock": "^15.0.7",
     "registry-url": "^7.2.0",
     "sinon": "^22.1.0",
+    "typescript": "6.0.3",
     "xo": "^1.2.3"
   },
   "engines": {
