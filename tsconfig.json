@@ -5,8 +5,8 @@
     "allowJs": true,
     "checkJs": true,
     "noEmit": true,
-    "strict": false,
+    "strict": true,
     "skipLibCheck": true
   },
-  "include": ["lib"]
+  "include": ["lib", "types"]
 }
