@@ -24,11 +24,13 @@ const orderedAnswers = ({toInstall, searchTerm}) => ({
   },
 });
 
+const spawnState = {exitCode: 0};
+
 const spawn = await exnode.mock('cross-spawn', {
   spawn: exnode.fn().mockReturnValue({
     on: exnode.fn().mockImplementation(function (name, callback) {
       if (name === 'close') {
-        callback();
+        callback(spawnState.exitCode);
       }
 
       return this;
@@ -182,6 +184,24 @@ describe('install route', () => {
       expect(spawn.spawn).toHaveBeenCalledTimes(1);
       expect(spawn.spawn).toHaveBeenCalledWith('npm', ['install', '--global', 'generator-unicorn'], {stdio: 'inherit'});
       expect(homeRoute).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not report success when npm install fails', async () => {
+      const log = exnode.spyOn(console, 'log').mockImplementation(() => {});
+      spawnState.exitCode = 1;
+      adapter.addAnswers(orderedAnswers({searchTerm: ['unicorn'], toInstall: ['generator-unicorn', 'home']}));
+
+      let output;
+      try {
+        await router.navigate('install');
+        output = log.mock.calls.flat().join('\n');
+      } finally {
+        spawnState.exitCode = 0;
+        log.mockRestore();
+      }
+
+      expect(output).not.toContain('I just installed a generator');
+      expect(output).toContain('Failed to install generator-unicorn');
     });
   });
 
