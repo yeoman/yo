@@ -1,56 +1,57 @@
-import assert from 'node:assert';
 import fs from 'node:fs';
-import sinon from 'sinon';
+import {
+  afterEach,
+  describe,
+  exnode,
+  expect,
+  it,
+} from 'expect-node';
 import globalConfig from '../lib/utils/global-config.js';
 
 describe('global config', () => {
-  beforeEach(function () {
-    this.sandbox = sinon.createSandbox();
-  });
-
-  afterEach(function () {
-    this.sandbox.restore();
+  afterEach(() => {
+    exnode.restoreAllMocks();
   });
 
   describe('.getAll()', () => {
-    it('when config file exists', function () {
-      this.sandbox.stub(fs, 'existsSync').returns(true);
-      this.sandbox.stub(fs, 'readFileSync').returns('{"foo": "bar"}');
-      assert.deepStrictEqual(globalConfig.getAll(), {foo: 'bar'});
+    it('when config file exists', () => {
+      exnode.spyOn(fs, 'existsSync').mockReturnValue(true);
+      exnode.spyOn(fs, 'readFileSync').mockReturnValue('{"foo": "bar"}');
+      expect(globalConfig.getAll()).toStrictEqual({foo: 'bar'});
     });
 
-    it('when config file doesn\'t exists', function () {
-      this.sandbox.stub(fs, 'existsSync').returns(false);
-      assert.deepStrictEqual(globalConfig.getAll(), {});
+    it('when config file doesn\'t exists', () => {
+      exnode.spyOn(fs, 'existsSync').mockReturnValue(false);
+      expect(globalConfig.getAll()).toStrictEqual({});
     });
   });
 
   describe('.hasContent()', () => {
-    it('when config is present', function () {
-      this.sandbox.stub(fs, 'existsSync').returns(true);
-      this.sandbox.stub(fs, 'readFileSync').returns('{"foo": "bar"}');
-      assert.ok(globalConfig.hasContent());
+    it('when config is present', () => {
+      exnode.spyOn(fs, 'existsSync').mockReturnValue(true);
+      exnode.spyOn(fs, 'readFileSync').mockReturnValue('{"foo": "bar"}');
+      expect(globalConfig.hasContent()).toBeTruthy();
     });
 
-    it('when config is not present', function () {
-      this.sandbox.stub(fs, 'existsSync').returns(true);
-      this.sandbox.stub(fs, 'readFileSync').returns('{}');
-      assert.ok(!globalConfig.hasContent());
+    it('when config is not present', () => {
+      exnode.spyOn(fs, 'existsSync').mockReturnValue(true);
+      exnode.spyOn(fs, 'readFileSync').mockReturnValue('{}');
+      expect(globalConfig.hasContent()).toBeFalsy();
     });
   });
 
-  it('.remove()', function () {
-    this.sandbox.stub(fs, 'existsSync').returns(true);
-    this.sandbox.stub(fs, 'writeFileSync');
-    this.sandbox.stub(fs, 'readFileSync').returns('{"foo": "bar", "baz": "qux"}');
+  it('.remove()', () => {
+    exnode.spyOn(fs, 'existsSync').mockReturnValue(true);
+    exnode.spyOn(fs, 'writeFileSync').mockReturnValue();
+    exnode.spyOn(fs, 'readFileSync').mockReturnValue('{"foo": "bar", "baz": "qux"}');
 
     globalConfig.remove('foo');
-    sinon.assert.calledWith(fs.writeFileSync, globalConfig.path, '{\n  "baz": "qux"\n}');
+    expect(fs.writeFileSync).toHaveBeenCalledWith(globalConfig.path, '{\n  "baz": "qux"\n}');
   });
 
-  it('.removeAll()', function () {
-    this.sandbox.stub(fs, 'writeFileSync');
+  it('.removeAll()', () => {
+    exnode.spyOn(fs, 'writeFileSync').mockReturnValue();
     globalConfig.removeAll();
-    sinon.assert.calledWith(fs.writeFileSync, globalConfig.path, '{}');
+    expect(fs.writeFileSync).toHaveBeenCalledWith(globalConfig.path, '{}');
   });
 });

@@ -1,16 +1,24 @@
-import assert from 'node:assert';
 import path from 'node:path';
-import {esmocha} from 'esmocha';
 import _ from 'lodash';
-import sinon from 'sinon';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  exnode,
+  expect,
+  it,
+} from 'expect-node';
 import {fakeEnv} from './helpers.js';
 
-const {readPackageUpSync} = await esmocha.mock('read-package-up');
+const {readPackageUpSync} = await exnode.mock('read-package-up');
 const {default: Router} = await import('../lib/router.js');
-esmocha.reset();
+exnode.resetModules();
 
 describe('Router', () => {
-  beforeEach(async function () {
+  let env;
+  let router;
+
+  beforeEach(async () => {
     readPackageUpSync.mockImplementation(options => {
       // Turn `/phoenix/app` into `phoenix-app`
       const name = options.cwd.split(path.sep).filter(Boolean).join('-');
@@ -22,50 +30,49 @@ describe('Router', () => {
       };
     });
 
-    this.env = await fakeEnv();
-    this.env.getGeneratorsMeta = sinon.stub();
-    this.router = new Router({env: this.env});
+    env = await fakeEnv();
+    env.getGeneratorsMeta = exnode.fn();
+    router = new Router({env});
   });
 
   afterEach(() => {
-    esmocha.clearAllMocks();
+    exnode.clearAllMocks();
   });
 
   describe('#registerRoute()', () => {
-    it('is chainable', function () {
-      assert.strictEqual(this.router.registerRoute('foo', _.noop), this.router);
+    it('is chainable', () => {
+      expect(router.registerRoute('foo', _.noop)).toBe(router);
     });
   });
 
   describe('#navigate()', () => {
-    beforeEach(function () {
-      this.route = sinon.stub().returns(Promise.resolve());
-      this.router.registerRoute('foo', this.route);
+    let route;
+
+    beforeEach(() => {
+      route = exnode.fn().mockResolvedValue();
+      router.registerRoute('foo', route);
     });
 
-    it('call a route passing router as first argument', async function () {
-      await this.router.navigate('foo');
-      sinon.assert.calledWith(this.route, this.router);
-      sinon.assert.calledOnce(this.route);
+    it('call a route passing router as first argument', async () => {
+      await router.navigate('foo');
+      expect(route).toHaveBeenCalledWith(router, undefined);
+      expect(route).toHaveBeenCalledTimes(1);
     });
 
-    it('call a route passing arguments', async function () {
-      await this.router.navigate('foo', 'dummy');
-      sinon.assert.calledWith(this.route, this.router, 'dummy');
-      sinon.assert.calledOnce(this.route);
+    it('call a route passing arguments', async () => {
+      await router.navigate('foo', 'dummy');
+      expect(route).toHaveBeenCalledWith(router, 'dummy');
+      expect(route).toHaveBeenCalledTimes(1);
     });
 
-    it('throws on invalid route name', async function () {
-      await assert.rejects(
-        this.router.navigate.bind(this.router, 'invalid route name'),
-        {message: 'No routes called: invalid route name'},
-      );
+    it('throws on invalid route name', async () => {
+      await expect(router.navigate('invalid route name')).rejects.toThrow('No routes called: invalid route name');
     });
   });
 
   describe('#updateAvailableGenerators()', () => {
-    beforeEach(function () {
-      this.env.getGeneratorsMeta.returns({
+    beforeEach(() => {
+      env.getGeneratorsMeta.mockReturnValue({
         'xanadu:all': {
           namespace: 'xanadu:all',
           resolved: path.join('xanadu', 'all', 'index.js'),
@@ -85,20 +92,20 @@ describe('Router', () => {
       });
     });
 
-    it('finds generators where an `all` generator is implemented', function () {
-      this.router.updateAvailableGenerators();
-      assert.ok(this.router.generators['xanadu-all'], 'xanadu:all found');
+    it('finds generators where an `all` generator is implemented', () => {
+      router.updateAvailableGenerators();
+      expect(router.generators['xanadu-all'], 'xanadu:all found').toBeTruthy();
     });
 
-    it('finds generators where an `app` generator is implemented', function () {
-      this.router.updateAvailableGenerators();
-      assert.ok(this.router.generators['phoenix-app'], 'phoenix:app found');
+    it('finds generators where an `app` generator is implemented', () => {
+      router.updateAvailableGenerators();
+      expect(router.generators['phoenix-app'], 'phoenix:app found').toBeTruthy();
     });
 
-    it('ignores sub-generators', function () {
-      this.router.updateAvailableGenerators();
-      assert.ok(!this.router.generators['phoenix-misc'], 'phoenix:misc ignored');
-      assert.ok(!this.router.generators['phoenix-sub-app'], 'phoenix:sub-app ignored');
+    it('ignores sub-generators', () => {
+      router.updateAvailableGenerators();
+      expect(router.generators['phoenix-misc'], 'phoenix:misc ignored').toBeFalsy();
+      expect(router.generators['phoenix-sub-app'], 'phoenix:sub-app ignored').toBeFalsy();
     });
   });
 });

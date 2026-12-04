@@ -30,10 +30,10 @@ const xoConfig = [
   {
     files: ['test/**'],
     languageOptions: {
-      globals: {...globals.node, ...globals.mocha},
+      globals: globals.node,
     },
     rules: {
-      // The tests are run by mocha, and test/helpers.js is not a test file.
+      // The helpers of test/helpers.js have no tests of their own.
       'node-test/no-import-test-files': 'off',
     },
   },

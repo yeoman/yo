@@ -1,13 +1,18 @@
-import assert from 'node:assert';
-import {esmocha} from 'esmocha';
 import {TestAdapter} from '@yeoman/adapter/testing';
-import sinon from 'sinon';
 import _ from 'lodash';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  exnode,
+  expect,
+  it,
+} from 'expect-node';
 import Router from '../lib/router.js';
 
 const globalConfig = {
-  remove: sinon.stub(),
-  removeAll: sinon.stub(),
+  remove: exnode.fn(),
+  removeAll: exnode.fn(),
   getAll() {
     return {
       'generator-phoenix': {},
@@ -16,19 +21,19 @@ const globalConfig = {
   },
 };
 
-await esmocha.mock('../lib/utils/global-config.js', {default: globalConfig});
+await exnode.mock('../lib/utils/global-config.js', {default: globalConfig});
 const {clearConfig} = (await import('../lib/routes/clear-config.js'));
-esmocha.reset();
+exnode.resetModules();
 
 describe('clear config route', () => {
+  let homeRoute;
+  let router;
   /**
   @type {TestAdapter}
   */
   let adapter;
 
-  beforeEach(async function () {
-    this.sandbox = sinon.createSandbox();
-    this.globalConfig = globalConfig;
+  beforeEach(async () => {
     const config = {
       get() {
         return {
@@ -37,13 +42,13 @@ describe('clear config route', () => {
         };
       },
     };
-    this.homeRoute = sinon.stub().returns(Promise.resolve());
+    homeRoute = exnode.fn().mockResolvedValue();
     adapter = new TestAdapter();
-    this.router = new Router({adapter, env: sinon.stub(), config});
-    this.router.registerRoute('home', this.homeRoute);
+    router = new Router({adapter, env: exnode.fn(), config});
+    router.registerRoute('home', homeRoute);
 
-    this.router.registerRoute('clearConfig', clearConfig);
-    this.router.generators = {
+    router.registerRoute('clearConfig', clearConfig);
+    router.generators = {
       'generator-unicorn': {
         name: 'generator-unicorn',
         prettyName: 'Unicorn',
@@ -57,51 +62,51 @@ describe('clear config route', () => {
     };
   });
 
-  afterEach(function () {
-    this.sandbox.restore();
-    esmocha.clearAllMocks();
+  afterEach(() => {
+    exnode.restoreAllMocks();
+    exnode.clearAllMocks();
   });
 
-  it('allow returning home', async function () {
-    this.sandbox.stub(adapter, 'prompt').returns(Promise.resolve({whatNext: 'home'}));
+  it('allow returning home', async () => {
+    exnode.spyOn(adapter, 'prompt').mockResolvedValue({whatNext: 'home'});
 
-    await this.router.navigate('clearConfig');
+    await router.navigate('clearConfig');
 
-    sinon.assert.calledOnce(this.homeRoute);
+    expect(homeRoute).toHaveBeenCalledTimes(1);
   });
 
-  it('allows clearing a generator and return user to home screen', async function () {
-    this.sandbox.stub(adapter, 'prompt').returns(Promise.resolve({whatNext: 'foo'}));
+  it('allows clearing a generator and return user to home screen', async () => {
+    exnode.spyOn(adapter, 'prompt').mockResolvedValue({whatNext: 'foo'});
 
-    await this.router.navigate('clearConfig');
+    await router.navigate('clearConfig');
 
-    sinon.assert.calledOnce(this.globalConfig.remove);
-    sinon.assert.calledWith(this.globalConfig.remove, 'foo');
-    sinon.assert.calledOnce(this.homeRoute);
+    expect(globalConfig.remove).toHaveBeenCalledTimes(1);
+    expect(globalConfig.remove).toHaveBeenCalledWith('foo');
+    expect(homeRoute).toHaveBeenCalledTimes(1);
   });
 
-  it('allows clearing all generators and return user to home screen', async function () {
-    this.sandbox.stub(adapter, 'prompt').returns(Promise.resolve({whatNext: '*'}));
+  it('allows clearing all generators and return user to home screen', async () => {
+    exnode.spyOn(adapter, 'prompt').mockResolvedValue({whatNext: '*'});
 
-    await this.router.navigate('clearConfig');
+    await router.navigate('clearConfig');
 
-    sinon.assert.calledOnce(this.globalConfig.removeAll);
-    sinon.assert.calledOnce(this.homeRoute);
+    expect(globalConfig.removeAll).toHaveBeenCalledTimes(1);
+    expect(homeRoute).toHaveBeenCalledTimes(1);
   });
 
-  it('shows generator with global config entry', async function () {
+  it('shows generator with global config entry', async () => {
     adapter.addAnswers({whatNext: 'foo'});
 
-    await this.router.navigate('clearConfig');
+    await router.navigate('clearConfig');
 
     const {choices} = adapter.calls[0].question;
     // Clear all generators entry is present
-    assert.ok(_.find(choices, {value: '*'}));
+    expect(_.find(choices, {value: '*'})).toBeTruthy();
 
-    assert.ok(_.find(choices, {value: 'generator-unicorn'}));
-    assert.ok(_.find(choices, {value: 'generator-phoenix'}));
-    assert.ok(_.find(choices, {name: 'Unicorn'}));
-    assert.ok(_.find(choices, {name: 'phoenix\u{1B}[31m (not installed anymore)\u{1B}[39m'})
-      || _.find(choices, {name: 'phoenix (not installed anymore)'}));
+    expect(_.find(choices, {value: 'generator-unicorn'})).toBeTruthy();
+    expect(_.find(choices, {value: 'generator-phoenix'})).toBeTruthy();
+    expect(_.find(choices, {name: 'Unicorn'})).toBeTruthy();
+    expect(_.find(choices, {name: 'phoenix\u{1B}[31m (not installed anymore)\u{1B}[39m'})
+      || _.find(choices, {name: 'phoenix (not installed anymore)'})).toBeTruthy();
   });
 });

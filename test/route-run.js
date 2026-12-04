@@ -1,8 +1,13 @@
-import assert from 'node:assert';
 import fs from 'node:fs';
 import {TestAdapter} from '@yeoman/adapter/testing';
-import sinon from 'sinon';
 import Configstore from 'configstore';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'expect-node';
 import Router from '../lib/router.js';
 import {run as runRoute} from '../lib/routes/run.js';
 import {fakeEnv} from './helpers.js';
@@ -12,30 +17,32 @@ const config = new Configstore('yoyo-test-purposes', {
 });
 
 describe('run route', () => {
+  let env;
+  let router;
   /**
   @type {TestAdapter}
   */
   let adapter;
 
-  beforeEach(async function () {
-    this.env = await fakeEnv();
+  beforeEach(async () => {
+    env = await fakeEnv();
     adapter = new TestAdapter();
-    this.router = new Router({adapter, env: this.env, config});
-    this.router.registerRoute('run', runRoute);
+    router = new Router({adapter, env, config});
+    router.registerRoute('run', runRoute);
   });
 
   afterEach(() => {
     fs.unlinkSync(config.path);
   });
 
-  it('run a generator', async function () {
-    assert.strictEqual(config.get('generatorRunCount').foo, undefined);
-    await this.router.navigate('run', 'foo:app');
+  it('run a generator', async () => {
+    expect(config.get('generatorRunCount').foo).toBeUndefined();
+    await router.navigate('run', 'foo:app');
 
-    assert.strictEqual(config.get('generatorRunCount').foo, 1);
-    sinon.assert.calledWith(this.env.run, 'foo:app');
+    expect(config.get('generatorRunCount').foo).toBe(1);
+    expect(env.run).toHaveBeenCalledWith('foo:app');
 
-    await this.router.navigate('run', 'foo:app');
-    assert.strictEqual(config.get('generatorRunCount').foo, 2);
+    await router.navigate('run', 'foo:app');
+    expect(config.get('generatorRunCount').foo).toBe(2);
   });
 });

@@ -1,9 +1,15 @@
-import assert from 'node:assert';
-import {esmocha, expect} from 'esmocha';
 import {TestAdapter} from '@yeoman/adapter/testing';
 import _ from 'lodash';
 import nock from 'nock';
 import registryUrlFactory from 'registry-url';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  exnode,
+  expect,
+  it,
+} from 'expect-node';
 import Router from '../lib/router.js';
 import * as helpers from './helpers.js';
 
@@ -18,9 +24,9 @@ const orderedAnswers = ({toInstall, searchTerm}) => ({
   },
 });
 
-const spawn = await esmocha.mock('cross-spawn', {
-  spawn: esmocha.fn().mockReturnValue({
-    on: esmocha.fn().mockImplementation(function (name, callback) {
+const spawn = await exnode.mock('cross-spawn', {
+  spawn: exnode.fn().mockReturnValue({
+    on: exnode.fn().mockImplementation(function (name, callback) {
       if (name === 'close') {
         callback();
       }
@@ -30,44 +36,50 @@ const spawn = await esmocha.mock('cross-spawn', {
   }),
 });
 
-esmocha.spyOn(_, 'memoize').mockImplementation(function_ => function_);
-await esmocha.mock('../lib/deny-list.js', {
+exnode.spyOn(_, 'memoize').mockImplementation(function_ => function_);
+await exnode.mock('../lib/deny-list.js', {
   default: [
     'generator-blacklist-1',
     'generator-blacklist-2',
   ],
 });
 const {install} = await import('../lib/routes/install.js');
-esmocha.reset();
+exnode.resetModules();
 _.memoize.mockRestore();
 
 const registryUrl = registryUrlFactory();
 
 describe('install route', () => {
+  let env;
+  let homeRoute;
+  let router;
   /**
   @type {TestAdapter}
   */
   let adapter;
 
-  beforeEach(async function () {
-    this.env = await helpers.fakeEnv();
-    this.homeRoute = esmocha.fn().mockResolvedValue();
+  beforeEach(async () => {
+    env = await helpers.fakeEnv();
+    homeRoute = exnode.fn().mockResolvedValue();
     adapter = new TestAdapter();
-    this.router = new Router({adapter, env: this.env});
-    this.router.registerRoute('home', this.homeRoute);
+    router = new Router({adapter, env});
+    router.registerRoute('home', homeRoute);
 
-    this.router.registerRoute('install', install);
-    this.env.registerStub(_.noop, 'generator-unicorn');
+    router.registerRoute('install', install);
+    env.registerStub(_.noop, 'generator-unicorn');
   });
 
   afterEach(() => {
-    esmocha.clearAllMocks();
+    exnode.clearAllMocks();
     nock.cleanAll();
   });
 
   describe('npm success with results', () => {
-    beforeEach(function () {
-      this.packages = [
+    let packages;
+    let pkgData;
+
+    beforeEach(() => {
+      packages = [
         {
           name: 'generator-unicorn',
           description: 'some unicorn',
@@ -98,7 +110,7 @@ describe('install route', () => {
         },
       ];
 
-      this.pkgData = {
+      pkgData = {
         'dist-tags': {
           latest: '1.0.0',
         },
@@ -113,17 +125,17 @@ describe('install route', () => {
         .get('/-/v1/search')
         .query(true)
         .times(4)
-        .reply(200, {objects: this.packages.map(data => ({package: data}))})
+        .reply(200, {objects: packages.map(data => ({package: data}))})
         .filteringPath(/^\/[^?]+$/gv, '/pkg')
         .get('/pkg')
         .times(4)
-        .reply(200, this.pkgData);
+        .reply(200, pkgData);
     });
 
-    it('filters already installed generators and match search term', async function () {
+    it('filters already installed generators and match search term', async () => {
       adapter.addAnswers(orderedAnswers({searchTerm: ['unicorn'], toInstall: ['home']}));
 
-      await this.router.navigate('install');
+      await router.navigate('install');
 
       expect(adapter.calls).toHaveLength(2);
       const {choices} = adapter.calls[1].question;
@@ -135,41 +147,41 @@ describe('install route', () => {
       expect(choices).toMatchObject(expect.not.arrayContaining([expect.objectContaining({value: 'generator-unrelated'})]));
     });
 
-    it('filters blacklisted generators and match search term', async function () {
+    it('filters blacklisted generators and match search term', async () => {
       adapter.addAnswers(orderedAnswers({searchTerm: ['blacklist'], toInstall: ['home']}));
 
-      await this.router.navigate('install');
+      await router.navigate('install');
 
       const {choices} = adapter.calls[1].question;
-      assert.strictEqual(_.filter(choices, {value: 'generator-blacklist-1'}).length, 0);
-      assert.strictEqual(_.filter(choices, {value: 'generator-blacklist-2'}).length, 0);
-      assert.strictEqual(_.filter(choices, {value: 'generator-blacklist-3'}).length, 1);
+      expect(_.filter(choices, {value: 'generator-blacklist-1'})).toHaveLength(0);
+      expect(_.filter(choices, {value: 'generator-blacklist-2'})).toHaveLength(0);
+      expect(_.filter(choices, {value: 'generator-blacklist-3'})).toHaveLength(1);
     });
 
-    it('allow redo the search', async function () {
+    it('allow redo the search', async () => {
       adapter.addAnswers(orderedAnswers({searchTerm: ['unicorn', 'unicorn'], toInstall: ['install', 'home']}));
 
-      await this.router.navigate('install');
+      await router.navigate('install');
 
       expect(adapter.calls[2].question.name).toBe('searchTerm');
     });
 
-    it('allow going back home', async function () {
+    it('allow going back home', async () => {
       adapter.addAnswers(orderedAnswers({searchTerm: ['unicorn'], toInstall: ['home']}));
 
-      await this.router.navigate('install');
+      await router.navigate('install');
 
-      expect(this.homeRoute).toHaveBeenCalledTimes(1);
+      expect(homeRoute).toHaveBeenCalledTimes(1);
     });
 
-    it('install a generator', async function () {
+    it('install a generator', async () => {
       adapter.addAnswers(orderedAnswers({searchTerm: ['unicorn'], toInstall: ['generator-unicorn', 'home']}));
 
-      await this.router.navigate('install');
+      await router.navigate('install');
 
       expect(spawn.spawn).toHaveBeenCalledTimes(1);
       expect(spawn.spawn).toHaveBeenCalledWith('npm', ['install', '--global', 'generator-unicorn'], {stdio: 'inherit'});
-      expect(this.homeRoute).toHaveBeenCalledTimes(1);
+      expect(homeRoute).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -196,13 +208,13 @@ describe('install route', () => {
         });
     });
 
-    it('list options if search have no results', async function () {
+    it('list options if search have no results', async () => {
       adapter.addAnswers(orderedAnswers({searchTerm: ['foo'], toInstall: ['home']}));
 
-      await this.router.navigate('install');
+      await router.navigate('install');
 
       const {choices} = adapter.calls[1].question;
-      assert.deepStrictEqual(_.map(choices, 'value'), ['install', 'home']);
+      expect(_.map(choices, 'value')).toStrictEqual(['install', 'home']);
     });
   });
 });

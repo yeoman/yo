@@ -1,49 +1,59 @@
-import {esmocha} from 'esmocha';
 import {TestAdapter} from '@yeoman/adapter/testing';
-import sinon from 'sinon';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  exnode,
+  expect,
+  it,
+} from 'expect-node';
 import Router from '../lib/router.js';
 import * as helpers from './helpers.js';
 
-const {spawn: crossSpawn} = await esmocha.mock('cross-spawn', {spawn: esmocha.fn()});
+const {spawn: crossSpawn} = await exnode.mock('cross-spawn', {spawn: exnode.fn()});
 const {update} = await import('../lib/routes/update.js');
-esmocha.reset();
+exnode.resetModules();
 
 describe('update route', () => {
+  let spawnStub;
+  let env;
+  let homeRoute;
+  let router;
   /**
   @type {TestAdapter}
   */
   let adapter;
 
-  beforeEach(async function () {
-    this.env = await helpers.fakeEnv();
+  beforeEach(async () => {
+    env = await helpers.fakeEnv();
 
-    this.homeRoute = sinon.stub().returns(Promise.resolve());
+    homeRoute = exnode.fn().mockResolvedValue();
     adapter = new TestAdapter();
-    this.router = new Router({adapter, env: this.env});
-    this.router.registerRoute('home', this.homeRoute);
+    router = new Router({adapter, env});
+    router.registerRoute('home', homeRoute);
 
-    this.crossSpawn = helpers.fakeCrossSpawn('close');
-    crossSpawn.mockImplementation(this.crossSpawn);
+    spawnStub = helpers.fakeCrossSpawn('close');
+    crossSpawn.mockImplementation(spawnStub);
 
-    this.router.registerRoute('update', update);
+    router.registerRoute('update', update);
   });
 
   afterEach(() => {
-    esmocha.clearAllMocks();
+    exnode.clearAllMocks();
   });
 
-  it('allows updating generators and return user to home screen', async function () {
+  it('allows updating generators and return user to home screen', async () => {
     const generators = ['generator-cat', 'generator-unicorn'];
     adapter.addAnswers({generators});
 
-    await this.router.navigate('update');
+    await router.navigate('update');
 
-    sinon.assert.calledWith(
-      this.crossSpawn,
+    expect(spawnStub).toHaveBeenCalledWith(
       'npm',
       ['install', '--global', ...generators],
+      {stdio: 'inherit'},
     );
-    sinon.assert.calledOnce(this.homeRoute);
-    sinon.assert.calledOnce(this.env.lookup);
+    expect(homeRoute).toHaveBeenCalledTimes(1);
+    expect(env.lookup).toHaveBeenCalledTimes(1);
   });
 });

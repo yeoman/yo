@@ -1,7 +1,7 @@
-import sinon from 'sinon';
+import {exnode} from 'expect-node';
 import {createEnv} from 'yeoman-environment';
 
-export const fakeCrossSpawn = event => sinon.stub().returns({
+export const fakeCrossSpawn = event => exnode.fn().mockReturnValue({
   on(name, callback) {
     if (name === event) {
       callback();
@@ -13,7 +13,7 @@ export const fakeCrossSpawn = event => sinon.stub().returns({
 
 export const fakeEnv = () => {
   const env = createEnv();
-  sinon.stub(env, 'lookup');
-  sinon.stub(env, 'run');
+  exnode.spyOn(env, 'lookup').mockReturnValue();
+  exnode.spyOn(env, 'run').mockReturnValue();
   return env;
 };

@@ -1,44 +1,51 @@
-import {esmocha, expect} from 'esmocha';
 import {TestAdapter} from '@yeoman/adapter/testing';
-import sinon from 'sinon';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  exnode,
+  expect,
+  it,
+} from 'expect-node';
 import Router from '../lib/router.js';
 
-const {default: open} = await esmocha.mock('open');
+const {default: open} = await exnode.mock('open');
 const {help: helpRoute} = await import('../lib/routes/help.js');
-esmocha.reset();
+exnode.resetModules();
 
 describe('help route', () => {
+  let homeRoute;
+  let router;
   /**
   @type {TestAdapter}
   */
   let adapter;
 
-  beforeEach(async function () {
-    this.homeRoute = sinon.stub().returns(Promise.resolve());
+  beforeEach(async () => {
+    homeRoute = exnode.fn().mockResolvedValue();
     adapter = new TestAdapter();
-    this.router = new Router({adapter, env: sinon.stub()});
-    this.router.registerRoute('home', this.homeRoute);
-    this.open = sinon.stub();
-    this.router.registerRoute('help', helpRoute);
+    router = new Router({adapter, env: exnode.fn()});
+    router.registerRoute('home', homeRoute);
+    router.registerRoute('help', helpRoute);
   });
 
   afterEach(() => {
-    esmocha.clearAllMocks();
+    exnode.clearAllMocks();
   });
 
-  it('allow returning home', async function () {
+  it('allow returning home', async () => {
     adapter.addAnswers({whereTo: 'home'});
 
-    await this.router.navigate('help');
+    await router.navigate('help');
 
-    sinon.assert.calledOnce(this.homeRoute);
+    expect(homeRoute).toHaveBeenCalledTimes(1);
   });
 
-  it('open urls in browsers', async function () {
+  it('open urls in browsers', async () => {
     const url = 'https://yeoman.io';
     adapter.addAnswers({whereTo: url});
 
-    await this.router.navigate('help');
+    await router.navigate('help');
 
     expect(open).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledWith(url);

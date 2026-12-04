@@ -15,11 +15,11 @@
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
-    "coverage": "c8 report --reporter=text-lcov | coveralls",
+    "coverage": "coveralls < coverage/lcov.info",
     "postinstall": "yodoctor",
     "postupdate": "yodoctor",
     "pretest": "xo && tsc",
-    "test": "c8 esmocha"
+    "test": "exnode --coverage --forbid-only"
   },
   "files": [
     "lib"
@@ -70,18 +70,15 @@
     "yosay": "^3.0.0"
   },
   "devDependencies": {
-    "@node-loaders/esbuild": "^2.0.0",
     "@types/lodash": "^4.17.28",
     "@types/node": "^22.20.7",
     "@types/update-notifier": "^6.0.9",
     "@types/yosay": "^2.0.3",
-    "c8": "^12.0.0",
     "coveralls": "^3.1.1",
-    "esmocha": "^5.0.0",
+    "expect-node": "^0.6.0",
     "globals": "^17.15.0",
     "nock": "^15.0.7",
     "registry-url": "^7.2.0",
-    "sinon": "^22.1.0",
     "typescript": "6.0.3",
     "xo": "^5.0.1"
   }
