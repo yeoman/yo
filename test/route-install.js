@@ -24,18 +24,18 @@ const orderedAnswers = ({toInstall, searchTerm}) => ({
   },
 });
 
-const spawnState = {exitCode: 0};
+const closedProcess = (code, signal = null) => ({
+  on: exnode.fn().mockImplementation(function (name, callback) {
+    if (name === 'close') {
+      callback(code, signal);
+    }
+
+    return this;
+  }),
+});
 
 const spawn = await exnode.mock('cross-spawn', {
-  spawn: exnode.fn().mockReturnValue({
-    on: exnode.fn().mockImplementation(function (name, callback) {
-      if (name === 'close') {
-        callback(spawnState.exitCode);
-      }
-
-      return this;
-    }),
-  }),
+  spawn: exnode.fn().mockReturnValue(closedProcess(0)),
 });
 
 exnode.spyOn(_, 'memoize').mockImplementation(function_ => function_);
@@ -186,22 +186,39 @@ describe('install route', () => {
       expect(homeRoute).toHaveBeenCalledTimes(1);
     });
 
-    it('does not report success when npm install fails', async () => {
-      const log = exnode.spyOn(console, 'log').mockImplementation(() => {});
-      spawnState.exitCode = 1;
-      adapter.addAnswers(orderedAnswers({searchTerm: ['unicorn'], toInstall: ['generator-unicorn', 'home']}));
+    describe('when npm install fails', () => {
+      let log;
+      let error;
 
-      let output;
-      try {
-        await router.navigate('install');
-        output = log.mock.calls.flat().join('\n');
-      } finally {
-        spawnState.exitCode = 0;
+      beforeEach(() => {
+        log = exnode.spyOn(console, 'log').mockImplementation(_.noop);
+        error = exnode.spyOn(console, 'error').mockImplementation(_.noop);
+        adapter.addAnswers(orderedAnswers({searchTerm: ['unicorn'], toInstall: ['generator-unicorn', 'home']}));
+      });
+
+      afterEach(() => {
         log.mockRestore();
-      }
+        error.mockRestore();
+      });
 
-      expect(output).not.toContain('I just installed a generator');
-      expect(output).toContain('Failed to install generator-unicorn');
+      it('reports the exit code instead of success', async () => {
+        spawn.spawn.mockReturnValueOnce(closedProcess(1));
+
+        await router.navigate('install');
+
+        expect(log).not.toHaveBeenCalledWith(expect.stringContaining('I just installed a generator'));
+        expect(error).toHaveBeenCalledWith(expect.stringContaining('Failed to install generator-unicorn (npm exited with code 1)'));
+        expect(homeRoute).toHaveBeenCalledTimes(1);
+      });
+
+      it('reports the signal that interrupted npm', async () => {
+        spawn.spawn.mockReturnValueOnce(closedProcess(null, 'SIGINT'));
+
+        await router.navigate('install');
+
+        expect(log).not.toHaveBeenCalledWith(expect.stringContaining('I just installed a generator'));
+        expect(error).toHaveBeenCalledWith(expect.stringContaining('Failed to install generator-unicorn (npm exited with signal SIGINT)'));
+      });
     });
   });
 
