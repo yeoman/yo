@@ -53,6 +53,8 @@ yo ./path/to/local/generator
 
 Running `yo doctor` command can help you troubleshoot common issues.
 
+For offline installs, set `YO_DOCTOR_DISABLE=1` to skip the automatic doctor checks after installing or updating `yo`. You can still run `yo doctor` manually.
+
 If `doctor` doesn't help, then check opened issues for a similar problem. Open a new issue if your problem haven't been reported yet. Make sure to always include the version of `yo` (`yo --version`) and Node.js (`node --version`) you use.
 
 If your issue only occurs using a generator, please report the issues on the generator's repository.
