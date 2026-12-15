@@ -16,8 +16,8 @@
   },
   "scripts": {
     "coverage": "coveralls < coverage/lcov.info",
-    "postinstall": "yodoctor",
-    "postupdate": "yodoctor",
+    "postinstall": "node ./lib/install-doctor.js",
+    "postupdate": "node ./lib/install-doctor.js",
     "pretest": "xo && tsc",
     "test": "exnode --coverage --forbid-only"
   },
