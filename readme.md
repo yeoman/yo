@@ -40,6 +40,11 @@ You can also run a local generator on your computer as such:
 yo ./path/to/local/generator
 ```
 
+When invoking `yo` through an npm script from a subdirectory of the package,
+the generator is initialized in that subdirectory. If the script has changed
+to a different directory, or npm was invoked with `--prefix` from outside the
+package, the script's working directory is used instead.
+
 ## Options
 
 - `--no-color` - Disable colors.
