@@ -42,7 +42,7 @@
     "boilerplate"
   ],
   "dependencies": {
-    "@yeoman/adapter": "^5.0.0",
+    "@yeoman/adapter": "^6.0.1",
     "@yeoman/types": "^1.10.3",
     "chalk": "^6.0.1",
     "cli-list": "^1.0.0",
