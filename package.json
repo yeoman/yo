@@ -79,7 +79,7 @@
     "globals": "^17.15.0",
     "nock": "^15.0.7",
     "registry-url": "^7.2.0",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "xo": "^5.0.1"
   }
 }
